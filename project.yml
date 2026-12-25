@@ -1,0 +1,63 @@
+name: Synq
+options:
+  bundleIdPrefix: org.synq
+  deploymentTarget:
+    iOS: "27.0"
+  xcodeVersion: "27.2"
+  defaultConfig: Debug
+
+configFiles:
+  Debug: Config/Shared.xcconfig
+  Release: Config/Shared.xcconfig
+
+packages:
+  SynqKit:
+    path: Packages/SynqKit
+
+targets:
+  Synq:
+    type: application
+    platform: iOS
+    sources:
+      - path: Synq/Sources
+    info:
+      path: Synq/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Synq
+        UILaunchScreen:
+          UIColorName: ""
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~iPad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: Synq/Resources/Info.plist
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies:
+      - package: SynqKit
+        product: SynqKit
+    scheme:
+      testTargets:
+        - SynqTests
+
+  SynqTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Synq/Tests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_NAME: SynqTests
+        PRODUCT_BUNDLE_IDENTIFIER: org.synq.app.tests
+        SWIFT_VERSION: "6.0"
+    dependencies:
+      - target: Synq
