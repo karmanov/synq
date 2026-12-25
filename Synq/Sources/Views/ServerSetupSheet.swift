@@ -15,6 +15,21 @@ struct ServerSetupSheet: View {
     @State private var isTesting = false
     @State private var connectTask: Task<Void, Never>?
     @State private var errorMessage: String?
+    @State private var trustedCertificate: TrustedCertificate?
+    @State private var untrustedCertificate: UntrustedCertificate?
+
+    /// The user's confirmation counts only for the address it was given for.
+    private struct TrustedCertificate {
+        let address: URL?
+        let fingerprint: String
+    }
+
+    private struct UntrustedCertificate {
+        let address: URL?
+        let host: String
+        let fingerprint: String
+        let previousFingerprint: String?
+    }
 
     init(store: DownloadStore, editingProfile: ServerProfile? = nil) {
         self.store = store
@@ -24,6 +39,11 @@ struct ServerSetupSheet: View {
         _username = State(initialValue: editingProfile?.username ?? "")
         _password = State(initialValue: editingProfile.map { store.existingPassword(for: $0.id) } ?? "")
         _pollingInterval = State(initialValue: editingProfile?.pollingIntervalSeconds ?? 5.0)
+        _trustedCertificate = State(initialValue: editingProfile.flatMap { profile in
+            profile.trustedCertificateFingerprint.map {
+                TrustedCertificate(address: profile.normalizedBaseURL, fingerprint: $0)
+            }
+        })
     }
 
     var body: some View {
@@ -65,6 +85,7 @@ struct ServerSetupSheet: View {
                     }
                 }
             }
+            .disabled(isTesting)
             .navigationTitle(editingProfile == nil ? "Connect to NAS" : "Edit Server")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -91,6 +112,25 @@ struct ServerSetupSheet: View {
             }
             .interactiveDismissDisabled(isTesting)
             .onDisappear { connectTask?.cancel() }
+            .alert(
+                untrustedCertificate?.previousFingerprint == nil ? "Trust This Certificate?" : "Certificate Changed",
+                isPresented: Binding(
+                    get: { untrustedCertificate != nil },
+                    set: { if !$0 { untrustedCertificate = nil } }
+                ),
+                presenting: untrustedCertificate
+            ) { certificate in
+                Button("Trust and Connect", role: certificate.previousFingerprint == nil ? nil : .destructive) {
+                    trustedCertificate = TrustedCertificate(
+                        address: certificate.address,
+                        fingerprint: certificate.fingerprint
+                    )
+                    connectTask = Task { await saveAndConnect() }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: { certificate in
+                Text(trustMessage(for: certificate))
+            }
         }
     }
 
@@ -101,22 +141,54 @@ struct ServerSetupSheet: View {
         !password.isEmpty
     }
 
+    private func trustMessage(for certificate: UntrustedCertificate) -> String {
+        if let previous = certificate.previousFingerprint {
+            return """
+            \(certificate.host) no longer uses the certificate you trusted. The NAS may have renewed it, or someone may be \
+            intercepting the connection. If you did not expect this, cancel. If you continue, your password is sent to this server.
+
+            New SHA-256 fingerprint:
+            \(certificate.fingerprint)
+
+            Trusted before:
+            \(previous)
+            """
+        }
+        return """
+        The identity of \(certificate.host) can't be verified. This is normal for a NAS that uses its built-in certificate. \
+        Continue only on your home network, or if this fingerprint matches the one a browser shows for your NAS.
+
+        SHA-256 fingerprint:
+        \(certificate.fingerprint)
+        """
+    }
+
     private func saveAndConnect() async {
         isTesting = true
         errorMessage = nil
         defer { isTesting = false }
 
-        let profile = ServerProfile(
+        var profile = ServerProfile(
             id: editingProfile?.id ?? UUID(),
             name: name.trimmingCharacters(in: .whitespacesAndNewlines),
             baseURLString: baseURLString.trimmingCharacters(in: .whitespacesAndNewlines),
             username: username.trimmingCharacters(in: .whitespacesAndNewlines),
             pollingIntervalSeconds: pollingInterval
         )
+        if let trustedCertificate, trustedCertificate.address == profile.normalizedBaseURL {
+            profile.trustedCertificateFingerprint = trustedCertificate.fingerprint
+        }
 
         do {
             try await store.saveProfile(profile, password: password)
             dismiss()
+        } catch let SynologyError.untrustedCertificate(host, fingerprint) {
+            untrustedCertificate = UntrustedCertificate(
+                address: profile.normalizedBaseURL,
+                host: host,
+                fingerprint: fingerprint,
+                previousFingerprint: profile.trustedCertificateFingerprint
+            )
         } catch {
             errorMessage = error.localizedDescription
         }

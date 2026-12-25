@@ -32,14 +32,20 @@ public actor SynologyClient: SynologyClientProtocol {
     private var sid: String?
     private var apiRegistry: [String: APIInfoEntry] = [:]
 
+    /// Pass each client its own session. An open connection skips the certificate check, so sharing a session
+    /// would let one server entry use a certificate that was confirmed only for another.
     public init(
         profile: ServerProfile,
         credentialStore: CredentialStore,
-        session: URLSession = .shared
+        session: URLSession
     ) {
         self.profile = profile
         self.credentialStore = credentialStore
         self.session = session
+    }
+
+    deinit {
+        session.finishTasksAndInvalidate()
     }
 
     // MARK: - Authentication
@@ -53,7 +59,12 @@ public actor SynologyClient: SynologyClientProtocol {
         }
 
         if apiRegistry.isEmpty {
-            try? await fetchAPIInfo(baseURL: baseURL)
+            do {
+                try await fetchAPIInfo(baseURL: baseURL)
+            } catch let error as SynologyError {
+                // Other discovery failures fall back to the default paths.
+                if case .untrustedCertificate = error { throw error }
+            }
         }
 
         let authEndpoint = endpoint(for: APIName.auth, defaultPath: "entry.cgi", preferredMaxVersion: 7)
@@ -449,9 +460,11 @@ public actor SynologyClient: SynologyClientProtocol {
     private func execute(_ request: URLRequest) async throws -> Data {
         let data: Data
         let response: URLResponse
+        let trustDelegate = ServerTrustDelegate(trustedFingerprint: profile.trustedCertificateFingerprint)
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await session.data(for: request, delegate: trustDelegate)
         } catch {
+            if let rejectionError = trustDelegate.rejectionError { throw rejectionError }
             throw SynologyError.networkError(error.localizedDescription)
         }
 

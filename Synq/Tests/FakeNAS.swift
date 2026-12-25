@@ -19,8 +19,13 @@ final class FakeNAS: URLProtocol, @unchecked Sendable {
     static let servers = OSAllocatedUnfairLock<[String: Server]>(initialState: [:])
     private static let heldRequests = OSAllocatedUnfairLock<[(request: FakeNAS, json: String)]>(initialState: [])
 
-    static func install() {
-        URLProtocol.registerClass(FakeNAS.self)
+    static var sessionConfiguration: URLSessionConfiguration {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [FakeNAS.self]
+        return configuration
+    }
+
+    static func reset() {
         servers.withLock { $0 = [:] }
         heldRequests.withLock { $0 = [] }
     }

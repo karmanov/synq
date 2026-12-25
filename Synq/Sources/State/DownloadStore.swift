@@ -103,6 +103,7 @@ public final class DownloadStore {
 
     private let credentialStore: CredentialStore
     private let userDefaults: UserDefaults
+    private let sessionConfiguration: URLSessionConfiguration
     private var client: SynologyClientProtocol?
     /// Changes with every client, so async work and views can tell that the server was replaced.
     public private(set) var connectionID = UUID()
@@ -110,10 +111,12 @@ public final class DownloadStore {
 
     public init(
         credentialStore: CredentialStore = KeychainStore(),
-        userDefaults: UserDefaults = .standard
+        userDefaults: UserDefaults = .standard,
+        sessionConfiguration: URLSessionConfiguration = .ephemeral
     ) {
         self.credentialStore = credentialStore
         self.userDefaults = userDefaults
+        self.sessionConfiguration = sessionConfiguration
         loadProfiles()
         if let activeProfile {
             self.client = try? storedClient(for: activeProfile)
@@ -233,7 +236,8 @@ public final class DownloadStore {
         let credentials = password.map { [profile.id: $0] } ?? [:]
         return SynologyClient(
             profile: profile,
-            credentialStore: SyncInMemoryCredentialStore(initial: credentials)
+            credentialStore: SyncInMemoryCredentialStore(initial: credentials),
+            session: URLSession(configuration: sessionConfiguration)
         )
     }
 

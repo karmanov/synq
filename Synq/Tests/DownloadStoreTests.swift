@@ -10,8 +10,12 @@ struct DownloadStoreTests {
     private let store: DownloadStore
 
     init() throws {
-        FakeNAS.install()
-        store = DownloadStore(credentialStore: credentials, userDefaults: try Self.emptyDefaults())
+        FakeNAS.reset()
+        store = DownloadStore(
+            credentialStore: credentials,
+            userDefaults: try Self.emptyDefaults(),
+            sessionConfiguration: FakeNAS.sessionConfiguration
+        )
     }
 
     // MARK: - Saving
@@ -90,7 +94,11 @@ struct DownloadStoreTests {
         let defaults = try Self.emptyDefaults()
         defaults.set(try JSONEncoder().encode([profile("home")]), forKey: "synq.serverProfiles.v1")
         let keychain = UnreliableCredentialStore()
-        let store = DownloadStore(credentialStore: keychain, userDefaults: defaults)
+        let store = DownloadStore(
+            credentialStore: keychain,
+            userDefaults: defaults,
+            sessionConfiguration: FakeNAS.sessionConfiguration
+        )
 
         await store.refresh()
         #expect(store.errorMessage == KeychainError.encodingError.localizedDescription)

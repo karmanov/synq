@@ -6,19 +6,23 @@ public struct ServerProfile: Identifiable, Codable, Hashable, Sendable {
     public var baseURLString: String
     public var username: String
     public var pollingIntervalSeconds: TimeInterval
+    /// SHA-256 fingerprint of a certificate the user accepted although the system does not trust it.
+    public var trustedCertificateFingerprint: String?
 
     public init(
         id: UUID = UUID(),
         name: String,
         baseURLString: String,
         username: String,
-        pollingIntervalSeconds: TimeInterval = 5.0
+        pollingIntervalSeconds: TimeInterval = 5.0,
+        trustedCertificateFingerprint: String? = nil
     ) {
         self.id = id
         self.name = name
         self.baseURLString = baseURLString
         self.username = username
         self.pollingIntervalSeconds = pollingIntervalSeconds
+        self.trustedCertificateFingerprint = trustedCertificateFingerprint
     }
 
     public var normalizedBaseURL: URL? {
@@ -45,6 +49,7 @@ public enum SynologyError: LocalizedError, Equatable, Sendable {
     case missingCredentials
     case notAuthenticated
     case networkError(String)
+    case untrustedCertificate(host: String, fingerprint: String)
     case invalidResponse
     case decodingError(String)
     case apiError(code: Int, context: String)
@@ -67,8 +72,10 @@ public enum SynologyError: LocalizedError, Equatable, Sendable {
             return "Not signed in to the Synology NAS."
         case .networkError(let message):
             return "Network error: \(message)"
+        case .untrustedCertificate(let host, _):
+            return "The certificate of \(host) is not trusted or has changed. Edit this server and connect again to review it."
         case .invalidResponse:
-            return "Received an invalid response from the Synology NAS."
+            return "The server did not answer like a Synology NAS. Check the address and port (usually 5001 for https, 5000 for http)."
         case .decodingError(let message):
             return "Failed to parse server response: \(message)"
         case .apiError(let code, let context):

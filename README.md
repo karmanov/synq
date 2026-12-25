@@ -15,6 +15,7 @@ An open-source **iOS and iPadOS** client for **Synology Download Station**, buil
   - Configure Download Station global max download/upload speed limits.
 - **Security & Privacy**:
   - Passwords are stored exclusively in the **iOS Keychain** (`Security` framework), never in `UserDefaults` or source control.
+  - Works with the NAS's built-in self-signed certificate: you confirm its fingerprint once, and Synq then accepts that certificate for that server, besides those iOS already trusts.
   - Signing credentials (`DEVELOPMENT_TEAM`) are kept in a gitignored `Config/Local.xcconfig`.
 
 ## Requirements
