@@ -1,6 +1,6 @@
 name: Synq
 options:
-  bundleIdPrefix: org.synq
+  bundleIdPrefix: com.karmanov
   deploymentTarget:
     iOS: "27.0"
   xcodeVersion: "27.2"
@@ -20,17 +20,23 @@ targets:
     platform: iOS
     sources:
       - path: Synq/Sources
+      - path: Synq/Resources/Assets.xcassets
+      - path: Synq/Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
     info:
       path: Synq/Resources/Info.plist
       properties:
         CFBundleDisplayName: Synq
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
         UILaunchScreen:
           UIColorName: ""
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        UISupportedInterfaceOrientations~iPad:
+        UISupportedInterfaceOrientations~ipad:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
@@ -41,6 +47,7 @@ targets:
         INFOPLIST_FILE: Synq/Resources/Info.plist
         SWIFT_VERSION: "6.0"
         TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     dependencies:
       - package: SynqKit
         product: SynqKit
@@ -57,7 +64,7 @@ targets:
       base:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_NAME: SynqTests
-        PRODUCT_BUNDLE_IDENTIFIER: org.synq.app.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.karmanov.synq.tests
         SWIFT_VERSION: "6.0"
     dependencies:
       - target: Synq

@@ -15,11 +15,13 @@
 		5F4556B16DD8193C9D7B29FE /* SynqApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA8FB03FE828B6AAB861A18E /* SynqApp.swift */; };
 		5F7EFC12EAB6461FF7EB0D8E /* ServerSetupSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AD5C183E68E8DFBCB0C257A /* ServerSetupSheet.swift */; };
 		6E1BC62773D8D3AB8F9020F3 /* DownloadStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F1B23624B6181F900D8EB89 /* DownloadStore.swift */; };
+		6F51001CAE2BECD6A198E484 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 70335176776E4B361093A87D /* PrivacyInfo.xcprivacy */; };
 		72F822F942770E6FA5545797 /* DownloadStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8C889004BF3BFB52C880330 /* DownloadStoreTests.swift */; };
 		C54781497F13CC4DD4D6C666 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC64C2E8CE916803229C454 /* RootView.swift */; };
 		DAE0C66ACB2006B2EFF7D9F2 /* TaskDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30060CDCE6D65CDEFD0550BC /* TaskDetailView.swift */; };
 		F60F7E9178F93DDB41017989 /* AddDownloadSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71B2E7C4DB79156AEF473D24 /* AddDownloadSheet.swift */; };
 		F97EF20DB609726B17454871 /* TaskRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3D4D7BBA0E6BAB473FBD395 /* TaskRowView.swift */; };
+		FF9E9A06922336CDE797158E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 63CD57F9679F7503D85F9F0A /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -42,6 +44,8 @@
 		42E4657F5F768EB004413824 /* FakeNAS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeNAS.swift; sourceTree = "<group>"; };
 		44E339CA888DFC5D200A7AAD /* Synq.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Synq.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5686C91DEC22F2CD2F26CB91 /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
+		63CD57F9679F7503D85F9F0A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		70335176776E4B361093A87D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		71B2E7C4DB79156AEF473D24 /* AddDownloadSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddDownloadSheet.swift; sourceTree = "<group>"; };
 		9005B07F238C3426E81FBC79 /* SynqKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SynqKit; path = Packages/SynqKit; sourceTree = SOURCE_ROOT; };
 		BA8FB03FE828B6AAB861A18E /* SynqApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SynqApp.swift; sourceTree = "<group>"; };
@@ -109,10 +113,21 @@
 			children = (
 				30C0E50CB55E2BDE12540A78 /* Config */,
 				D203F7B4BAA2FF655BA92D2E /* Packages */,
+				B611CBCB0531F4F5047CB5E3 /* Resources */,
 				C3EBCEE353B3C94F181820F8 /* Sources */,
 				406DFAE65FFBBA27E759808E /* Tests */,
 				EB6F513BA6C7D250BA8D02A2 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		B611CBCB0531F4F5047CB5E3 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				63CD57F9679F7503D85F9F0A /* Assets.xcassets */,
+				70335176776E4B361093A87D /* PrivacyInfo.xcprivacy */,
+			);
+			name = Resources;
+			path = Synq/Resources;
 			sourceTree = "<group>";
 		};
 		C3EBCEE353B3C94F181820F8 /* Sources */ = {
@@ -151,6 +166,7 @@
 			buildConfigurationList = E11CEB3B21B35D6874A953DC /* Build configuration list for PBXNativeTarget "Synq" */;
 			buildPhases = (
 				FED5854A366D849D72E20BB6 /* Sources */,
+				859228F0A4F288945CA968DA /* Resources */,
 				1C86048396B28E816ED0FCDB /* Frameworks */,
 			);
 			buildRules = (
@@ -222,6 +238,18 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		859228F0A4F288945CA968DA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF9E9A06922336CDE797158E /* Assets.xcassets in Resources */,
+				6F51001CAE2BECD6A198E484 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A1E65C88230620C6DCACC1A6 /* Sources */ = {
@@ -332,7 +360,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = org.synq.app.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.karmanov.synq.tests;
 				PRODUCT_NAME = SynqTests;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
@@ -438,7 +466,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = org.synq.app.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.karmanov.synq.tests;
 				PRODUCT_NAME = SynqTests;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 6.0;
