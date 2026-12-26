@@ -252,6 +252,26 @@ struct DownloadStoreTests {
         #expect(store.stationConfig?.btMaxUpload == 300)
     }
 
+    // MARK: - Sorting
+
+    @Test("Tasks are sorted by date added by default, newest first and undated last")
+    func sortsNewestFirst() {
+        func task(_ id: String, createTime: Int?) -> DownloadTask {
+            DownloadTask(
+                id: id, type: .bt, username: "user", title: id, size: 0, status: .downloading,
+                additional: TaskAdditional(detail: TaskDetail(createTime: createTime))
+            )
+        }
+        store.tasks = [
+            task("oldest", createTime: 100),
+            task("undated", createTime: nil),
+            task("newest", createTime: 300),
+            task("middle", createTime: 200)
+        ]
+
+        #expect(store.filteredTasks.map(\.id) == ["newest", "middle", "oldest", "undated"])
+    }
+
     // MARK: - Helpers
 
     private static func emptyDefaults() throws -> UserDefaults {

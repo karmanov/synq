@@ -58,6 +58,7 @@ public enum TaskFilter: String, CaseIterable, Identifiable, Sendable {
 }
 
 public enum TaskSortOrder: String, CaseIterable, Identifiable, Sendable {
+    case dateAdded
     case title
     case progress
     case downloadSpeed
@@ -67,6 +68,7 @@ public enum TaskSortOrder: String, CaseIterable, Identifiable, Sendable {
 
     public var title: String {
         switch self {
+        case .dateAdded: "Date Added"
         case .title: "Name"
         case .progress: "Progress"
         case .downloadSpeed: "Speed"
@@ -92,7 +94,7 @@ public final class DownloadStore {
     public var stationConfig: DownloadStationConfig?
 
     public var selectedFilter: TaskFilter = .all
-    public var sortOrder: TaskSortOrder = .title
+    public var sortOrder: TaskSortOrder = .dateAdded
     public var searchText: String = ""
     public var selectedTaskID: DownloadTask.ID?
 
@@ -138,6 +140,8 @@ public final class DownloadStore {
 
         return filtered.sorted { lhs, rhs in
             switch sortOrder {
+            case .dateAdded:
+                (lhs.additional?.detail?.createTime ?? 0) > (rhs.additional?.detail?.createTime ?? 0)
             case .title:
                 lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
             case .progress:
