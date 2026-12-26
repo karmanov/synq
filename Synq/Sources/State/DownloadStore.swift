@@ -339,6 +339,11 @@ public final class DownloadStore {
         await refresh()
     }
 
+    public func folders(in folder: RemoteFolder?) async throws -> [RemoteFolder] {
+        guard let client else { throw SynologyError.notAuthenticated }
+        return try await client.listFolders(in: folder)
+    }
+
     public func pauseTasks(_ ids: [String]) async {
         await performAction(on: ids) { try await $0.pauseTasks(ids: ids) }
     }

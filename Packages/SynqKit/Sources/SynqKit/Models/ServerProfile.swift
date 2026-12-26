@@ -53,6 +53,7 @@ public enum SynologyError: LocalizedError, Equatable, Sendable {
     case invalidResponse
     case decodingError(String)
     case apiError(code: Int, context: String)
+    case folderError(code: Int)
     case partialTaskFailure(failedIDs: [String], code: Int)
 
     public var isSessionExpired: Bool {
@@ -80,6 +81,12 @@ public enum SynologyError: LocalizedError, Equatable, Sendable {
             return "Failed to parse server response: \(message)"
         case .apiError(let code, let context):
             return "\(Self.describe(code: code)) (\(context), code \(code))"
+        case .folderError(let code):
+            switch code {
+            case 407: return "You don't have permission to open this folder."
+            case 408: return "This folder no longer exists."
+            default: return "The folder could not be opened (code \(code))."
+            }
         case .partialTaskFailure(let failedIDs, let code):
             return "Action failed for \(failedIDs.count) task(s) (code \(code))."
         }

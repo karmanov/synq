@@ -8,7 +8,8 @@ struct AddDownloadSheet: View {
 
     @State private var mode: InputMode = .url
     @State private var uriText = ""
-    @State private var destination = ""
+    @State private var destination: RemoteFolder?
+    @State private var showFolderPicker = false
     @State private var selectedFileURL: URL?
     @State private var showFileImporter = false
     @State private var isSubmitting = false
@@ -62,13 +63,15 @@ struct AddDownloadSheet: View {
                     }
                 }
 
-                Section("Destination (Optional)") {
-                    TextField(
-                        store.stationConfig?.defaultDestination ?? "Default shared folder",
-                        text: $destination
-                    )
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
+                Section("Destination") {
+                    Button {
+                        showFolderPicker = true
+                    } label: {
+                        Label(destinationTitle, systemImage: "folder")
+                    }
+                    if destination != nil {
+                        Button("Use Default Folder") { destination = nil }
+                    }
                 }
 
                 if let errorMessage {
@@ -98,6 +101,13 @@ struct AddDownloadSheet: View {
                     .disabled(!canSubmit || isSubmitting)
                 }
             }
+            .onChange(of: store.connectionID) {
+                destination = nil
+                showFolderPicker = false
+            }
+            .sheet(isPresented: $showFolderPicker) {
+                FolderPickerSheet(store: store) { destination = $0 }
+            }
             .fileImporter(
                 isPresented: $showFileImporter,
                 allowedContentTypes: allowedTypes,
@@ -112,6 +122,14 @@ struct AddDownloadSheet: View {
                 }
             }
         }
+    }
+
+    private var destinationTitle: String {
+        if let destination { return destination.downloadDestination }
+        guard let defaultFolder = store.stationConfig?.defaultDestination, !defaultFolder.isEmpty else {
+            return "Default Folder"
+        }
+        return "Default Folder (\(defaultFolder))"
     }
 
     private var allowedTypes: [UTType] {
@@ -139,8 +157,7 @@ struct AddDownloadSheet: View {
         errorMessage = nil
         defer { isSubmitting = false }
 
-        let trimmedDest = destination.trimmingCharacters(in: .whitespacesAndNewlines)
-        let destParam = trimmedDest.isEmpty ? nil : trimmedDest
+        let destParam = destination?.downloadDestination
 
         do {
             switch mode {

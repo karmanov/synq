@@ -10,6 +10,7 @@ public protocol SynologyClientProtocol: Sendable {
     func pauseTasks(ids: [String]) async throws
     func resumeTasks(ids: [String]) async throws
     func deleteTasks(ids: [String], forceComplete: Bool) async throws
+    func listFolders(in folder: RemoteFolder?) async throws -> [RemoteFolder]
     func getStatistics() async throws -> DownloadStatistic
     func getInfo() async throws -> DownloadStationInfo
     func getConfig() async throws -> DownloadStationConfig
@@ -21,6 +22,8 @@ public actor SynologyClient: SynologyClientProtocol {
         static let info = "SYNO.API.Info"
         static let auth = "SYNO.API.Auth"
         static let task = "SYNO.DownloadStation.Task"
+        static let task2 = "SYNO.DownloadStation2.Task"
+        static let fileList = "SYNO.FileStation.List"
         static let statistic = "SYNO.DownloadStation.Statistic"
         static let dsInfo = "SYNO.DownloadStation.Info"
     }
@@ -159,8 +162,8 @@ public actor SynologyClient: SynologyClientProtocol {
                 "uri": trimmedURI,
                 "_sid": sid
             ]
-            if let destination, !destination.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                params["destination"] = destination.trimmingCharacters(in: .whitespacesAndNewlines)
+            if let destination, !destination.isEmpty {
+                params["destination"] = destination
             }
             let data = try await self.sendFormPOST(baseURL: baseURL, path: taskEndpoint.path, params: params)
             let response = try self.decode(SynologyResponse<EmptyData>.self, from: data)
@@ -171,22 +174,40 @@ public actor SynologyClient: SynologyClientProtocol {
     }
 
     public func createTask(fileData: Data, filename: String, destination: String? = nil) async throws {
+        let destination = destination ?? ""
         try await withAuthenticatedSession { baseURL, sid in
-            let taskEndpoint = self.endpoint(for: APIName.task, defaultPath: "DownloadStation/task.cgi", preferredMaxVersion: 1)
-            var fields: [String: String] = [
-                "api": APIName.task,
-                "version": "\(taskEndpoint.version)",
-                "method": "create",
-                "_sid": sid
-            ]
-            if let destination, !destination.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                fields["destination"] = destination.trimmingCharacters(in: .whitespacesAndNewlines)
+            if self.apiRegistry.isEmpty {
+                // Discovery failed at sign-in, and the choice below depends on it.
+                try? await self.fetchAPIInfo(baseURL: baseURL)
             }
+            // Current versions of Download Station reject uploads to the older API with code 101.
+            let usesTask2 = self.apiRegistry[APIName.task2] != nil
+            let api = usesTask2 ? APIName.task2 : APIName.task
+            let endpoint = usesTask2
+                ? self.endpoint(for: api, defaultPath: "entry.cgi", preferredMaxVersion: 2)
+                : self.endpoint(for: api, defaultPath: "DownloadStation/task.cgi", preferredMaxVersion: 1)
+
+            // DSM expects these three first and the file last.
+            var fields = [("api", api), ("method", "create"), ("version", "\(endpoint.version)")]
+            if usesTask2 {
+                fields += [
+                    ("type", Self.jsonString("file")),
+                    ("file", #"["torrent"]"#),
+                    // An empty destination means the default folder.
+                    ("destination", Self.jsonString(destination)),
+                    ("create_list", "false")
+                ]
+            } else if !destination.isEmpty {
+                fields.append(("destination", destination))
+            }
+            fields.append(("_sid", sid))
+
             let data = try await self.sendMultipartPOST(
                 baseURL: baseURL,
-                path: taskEndpoint.path,
+                path: endpoint.path,
+                sid: sid,
                 fields: fields,
-                fileFieldName: "file",
+                fileFieldName: usesTask2 ? "torrent" : "file",
                 filename: filename,
                 fileData: fileData
             )
@@ -194,6 +215,38 @@ public actor SynologyClient: SynologyClientProtocol {
             guard response.success else {
                 throw SynologyError.apiError(code: response.error?.code ?? 100, context: "task.create.file")
             }
+        }
+    }
+
+    // MARK: - Folders
+
+    /// Lists the subfolders of `folder`, or the writable shared folders if it is `nil`.
+    public func listFolders(in folder: RemoteFolder?) async throws -> [RemoteFolder] {
+        try await withAuthenticatedSession { baseURL, sid in
+            let endpoint = self.endpoint(for: APIName.fileList, defaultPath: "entry.cgi", preferredMaxVersion: 2)
+            var params = [
+                "api": APIName.fileList,
+                "version": "\(endpoint.version)",
+                "_sid": sid
+            ]
+            if let folder {
+                params["method"] = "list"
+                params["folder_path"] = Self.jsonString(folder.path)
+                params["filetype"] = Self.jsonString("dir")
+            } else {
+                params["method"] = "list_share"
+                params["onlywritable"] = "true"
+            }
+            let data = try await self.sendGET(baseURL: baseURL, path: endpoint.path, params: params)
+            let response = try self.decode(SynologyResponse<FolderListData>.self, from: data)
+            guard response.success, let folders = response.data?.folders else {
+                let code = response.error?.code ?? 100
+                // File Station gives codes from 400 its own meanings.
+                throw code >= 400
+                    ? SynologyError.folderError(code: code)
+                    : SynologyError.apiError(code: code, context: "folder.list")
+            }
+            return folders
         }
     }
 
@@ -366,6 +419,8 @@ public actor SynologyClient: SynologyClientProtocol {
             "query": [
                 APIName.auth,
                 APIName.task,
+                APIName.task2,
+                APIName.fileList,
                 APIName.statistic,
                 APIName.dsInfo
             ].joined(separator: ",")
@@ -391,9 +446,7 @@ public actor SynologyClient: SynologyClientProtocol {
 
     private func sendGET(baseURL: URL, path: String, params: [String: String]) async throws -> Data {
         var components = URLComponents(url: webAPIURL(baseURL: baseURL, path: path), resolvingAgainstBaseURL: false)
-        components?.queryItems = params
-            .sorted(by: { $0.key < $1.key })
-            .map { URLQueryItem(name: $0.key, value: $0.value) }
+        components?.percentEncodedQuery = Self.formEncoded(params)
         guard let url = components?.url else {
             throw SynologyError.invalidServerURL
         }
@@ -409,11 +462,7 @@ public actor SynologyClient: SynologyClientProtocol {
         request.timeoutInterval = 20
         request.setValue("application/x-www-form-urlencoded; charset=utf-8", forHTTPHeaderField: "Content-Type")
 
-        var components = URLComponents()
-        components.queryItems = params
-            .sorted(by: { $0.key < $1.key })
-            .map { URLQueryItem(name: $0.key, value: $0.value) }
-        request.httpBody = components.percentEncodedQuery?.data(using: .utf8)
+        request.httpBody = Self.formEncoded(params)?.data(using: .utf8)
 
         return try await execute(request)
     }
@@ -421,19 +470,25 @@ public actor SynologyClient: SynologyClientProtocol {
     private func sendMultipartPOST(
         baseURL: URL,
         path: String,
-        fields: [String: String],
+        sid: String,
+        fields: [(name: String, value: String)],
         fileFieldName: String,
         filename: String,
         fileData: Data
     ) async throws -> Data {
         let boundary = "Boundary-\(UUID().uuidString)"
-        var request = URLRequest(url: webAPIURL(baseURL: baseURL, path: path))
+        var components = URLComponents(url: webAPIURL(baseURL: baseURL, path: path), resolvingAgainstBaseURL: false)
+        components?.percentEncodedQuery = Self.formEncoded(["_sid": sid])
+        guard let url = components?.url else {
+            throw SynologyError.invalidServerURL
+        }
+        var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.timeoutInterval = 60
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
 
         var body = Data()
-        for (key, value) in fields.sorted(by: { $0.key < $1.key }) {
+        for (key, value) in fields {
             body.append("--\(boundary)\r\n".data(using: .utf8)!)
             body.append("Content-Disposition: form-data; name=\"\(key)\"\r\n\r\n".data(using: .utf8)!)
             body.append("\(value)\r\n".data(using: .utf8)!)
@@ -448,6 +503,15 @@ public actor SynologyClient: SynologyClientProtocol {
 
         request.httpBody = body
         return try await execute(request)
+    }
+
+    private static func formEncoded(_ params: [String: String]) -> String? {
+        var components = URLComponents()
+        components.queryItems = params
+            .sorted(by: { $0.key < $1.key })
+            .map { URLQueryItem(name: $0.key, value: $0.value) }
+        // URLComponents leaves "+" as it is, but servers read it as a space.
+        return components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
     }
 
     private func webAPIURL(baseURL: URL, path: String) -> URL {
@@ -472,6 +536,13 @@ public actor SynologyClient: SynologyClientProtocol {
             throw SynologyError.invalidResponse
         }
         return data
+    }
+
+    /// Newer DSM APIs expect string parameters as JSON, including the quotes.
+    private static func jsonString(_ value: String) -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .withoutEscapingSlashes
+        return String(decoding: (try? encoder.encode(value)) ?? Data(), as: UTF8.self)
     }
 
     private nonisolated func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {

@@ -17,6 +17,7 @@
 		6E1BC62773D8D3AB8F9020F3 /* DownloadStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F1B23624B6181F900D8EB89 /* DownloadStore.swift */; };
 		6F51001CAE2BECD6A198E484 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 70335176776E4B361093A87D /* PrivacyInfo.xcprivacy */; };
 		72F822F942770E6FA5545797 /* DownloadStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8C889004BF3BFB52C880330 /* DownloadStoreTests.swift */; };
+		BF781C22448AD3A1F5DDDB44 /* FolderPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D079C063EAF6B580E411AAC5 /* FolderPickerSheet.swift */; };
 		C54781497F13CC4DD4D6C666 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC64C2E8CE916803229C454 /* RootView.swift */; };
 		DAE0C66ACB2006B2EFF7D9F2 /* TaskDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30060CDCE6D65CDEFD0550BC /* TaskDetailView.swift */; };
 		F60F7E9178F93DDB41017989 /* AddDownloadSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71B2E7C4DB79156AEF473D24 /* AddDownloadSheet.swift */; };
@@ -51,6 +52,7 @@
 		BA8FB03FE828B6AAB861A18E /* SynqApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SynqApp.swift; sourceTree = "<group>"; };
 		C3D4D7BBA0E6BAB473FBD395 /* TaskRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskRowView.swift; sourceTree = "<group>"; };
 		CECE1F80F953BFA6C012013E /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
+		D079C063EAF6B580E411AAC5 /* FolderPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderPickerSheet.swift; sourceTree = "<group>"; };
 		EDC64C2E8CE916803229C454 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		F8C889004BF3BFB52C880330 /* DownloadStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadStoreTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -97,6 +99,7 @@
 			isa = PBXGroup;
 			children = (
 				71B2E7C4DB79156AEF473D24 /* AddDownloadSheet.swift */,
+				D079C063EAF6B580E411AAC5 /* FolderPickerSheet.swift */,
 				EDC64C2E8CE916803229C454 /* RootView.swift */,
 				0AD5C183E68E8DFBCB0C257A /* ServerSetupSheet.swift */,
 				13BEE14A373CA9CA8A82E30A /* SettingsView.swift */,
@@ -267,6 +270,7 @@
 			files = (
 				F60F7E9178F93DDB41017989 /* AddDownloadSheet.swift in Sources */,
 				6E1BC62773D8D3AB8F9020F3 /* DownloadStore.swift in Sources */,
+				BF781C22448AD3A1F5DDDB44 /* FolderPickerSheet.swift in Sources */,
 				C54781497F13CC4DD4D6C666 /* RootView.swift in Sources */,
 				5F7EFC12EAB6461FF7EB0D8E /* ServerSetupSheet.swift in Sources */,
 				027AC2B1CBBA99AFB1609AB2 /* SettingsView.swift in Sources */,

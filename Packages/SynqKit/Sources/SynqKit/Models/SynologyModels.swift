@@ -545,6 +545,31 @@ public struct DownloadStationConfig: Decodable, Equatable, Sendable {
     }
 }
 
+// MARK: - SYNO.FileStation.List
+
+public struct RemoteFolder: Decodable, Hashable, Identifiable, Sendable {
+    public let name: String
+    /// The File Station path, such as "/media/Movies".
+    public let path: String
+
+    public var id: String { path }
+
+    /// Download Station expects the path without the leading slash.
+    public var downloadDestination: String { String(path.drop(while: { $0 == "/" })) }
+
+    public init(name: String, path: String) {
+        self.name = name
+        self.path = path
+    }
+}
+
+struct FolderListData: Decodable, Sendable {
+    let shares: [RemoteFolder]?
+    let files: [RemoteFolder]?
+
+    var folders: [RemoteFolder]? { shares ?? files }
+}
+
 // MARK: - Decoding Helpers
 
 private extension KeyedDecodingContainer {
