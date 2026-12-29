@@ -17,6 +17,11 @@ struct TaskListView: View {
                 List(selection: $multiSelection) {
                     listContent
                 }
+            } else if showCompactFilterBar {
+                // In a navigation stack, a selectable list would select a tapped row instead of opening it.
+                List {
+                    listContent
+                }
             } else {
                 List(selection: $store.selectedTaskID) {
                     listContent
