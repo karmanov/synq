@@ -9,6 +9,7 @@ An open-source **iOS and iPadOS** client for **Synology Download Station**, buil
   - Create downloads from URLs / magnet links (with clipboard paste) or `.torrent` / `.nzb` files.
   - Pause, resume, and delete single or multiple tasks (swipe actions, context menus, and batch selection).
   - Filter by status (All, Active, Downloading, Seeding, Paused, Completed, Error), search, and sort.
+- **Live Activity**: follow downloads on the iPhone and iPad Lock Screen. iOS decides how long Synq may keep updating it in the background.
 - **Detailed Inspection & Stats**:
   - Live global download/upload speeds and configurable polling interval.
   - Per-task progress, speeds, ETA, share ratio, destination, files, trackers, and connected peers.

@@ -8,8 +8,12 @@
 
 /* Begin PBXBuildFile section */
 		027AC2B1CBBA99AFB1609AB2 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13BEE14A373CA9CA8A82E30A /* SettingsView.swift */; };
+		218164B03C21FE72F220142E /* SynqWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3090A4E0C1C45B25F6573DCA /* SynqWidgets.swift */; };
+		2BCF82D5270E434C2F114EB4 /* DownloadTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36CF8CE41D2149D9118345AC /* DownloadTracker.swift */; };
 		2DB30D5E02F579AF00D6572E /* TaskListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 027E3D831316E8FBA88835E9 /* TaskListView.swift */; };
+		38B15A0263C55E83D0A00FAD /* DownloadLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63685B2D3F83D511C987E693 /* DownloadLiveActivity.swift */; };
 		38E0BABF150DEBDDA4456195 /* FakeNAS.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42E4657F5F768EB004413824 /* FakeNAS.swift */; };
+		4D119E291A43C45A945DDC32 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 38F3A3508C428C5C02ADB156 /* Assets.xcassets */; };
 		53A037B1AECA365C4772C4E7 /* SynqKit in Frameworks */ = {isa = PBXBuildFile; productRef = A8FC406A5734E700EFD7094C /* SynqKit */; };
 		56FDB4EF3AA781CA232DB68F /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CECE1F80F953BFA6C012013E /* SidebarView.swift */; };
 		5F4556B16DD8193C9D7B29FE /* SynqApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA8FB03FE828B6AAB861A18E /* SynqApp.swift */; };
@@ -17,9 +21,14 @@
 		6E1BC62773D8D3AB8F9020F3 /* DownloadStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F1B23624B6181F900D8EB89 /* DownloadStore.swift */; };
 		6F51001CAE2BECD6A198E484 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 70335176776E4B361093A87D /* PrivacyInfo.xcprivacy */; };
 		72F822F942770E6FA5545797 /* DownloadStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8C889004BF3BFB52C880330 /* DownloadStoreTests.swift */; };
+		AC3741DED8079276E1F964A6 /* DownloadActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D2B89099ED4E4A29AC780C8 /* DownloadActivityAttributes.swift */; };
+		AC732B2E0F5C8A01BC99A475 /* TrackedDownloadsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE684D02EA2E022C0E2E8544 /* TrackedDownloadsTests.swift */; };
+		BBDECBDD23ACF6F04A9C54FC /* SynqWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1DCAFEF32B33802A49968991 /* SynqWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		BF781C22448AD3A1F5DDDB44 /* FolderPickerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D079C063EAF6B580E411AAC5 /* FolderPickerSheet.swift */; };
 		C54781497F13CC4DD4D6C666 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC64C2E8CE916803229C454 /* RootView.swift */; };
+		D0C67E859EEA261940C69996 /* TrackedDownloads.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19174DD9F597C4E8F3D09FB6 /* TrackedDownloads.swift */; };
 		DAE0C66ACB2006B2EFF7D9F2 /* TaskDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30060CDCE6D65CDEFD0550BC /* TaskDetailView.swift */; };
+		DD4DAF0CA17E337CF28A0457 /* DownloadActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D2B89099ED4E4A29AC780C8 /* DownloadActivityAttributes.swift */; };
 		F60F7E9178F93DDB41017989 /* AddDownloadSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71B2E7C4DB79156AEF473D24 /* AddDownloadSheet.swift */; };
 		F97EF20DB609726B17454871 /* TaskRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3D4D7BBA0E6BAB473FBD395 /* TaskRowView.swift */; };
 		FF9E9A06922336CDE797158E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 63CD57F9679F7503D85F9F0A /* Assets.xcassets */; };
@@ -33,23 +42,52 @@
 			remoteGlobalIDString = 3248BAC60E510D76C2789D94;
 			remoteInfo = Synq;
 		};
+		0C4E35AD13C131BBB4B8604C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D569E1A88032474A91EC9F62 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 351D18F0211B5FB7D4530E7F;
+			remoteInfo = SynqWidgets;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C1A8FD4222B1A817514D51B4 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BBDECBDD23ACF6F04A9C54FC /* SynqWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		027E3D831316E8FBA88835E9 /* TaskListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskListView.swift; sourceTree = "<group>"; };
 		0AD5C183E68E8DFBCB0C257A /* ServerSetupSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServerSetupSheet.swift; sourceTree = "<group>"; };
 		13BEE14A373CA9CA8A82E30A /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		19174DD9F597C4E8F3D09FB6 /* TrackedDownloads.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedDownloads.swift; sourceTree = "<group>"; };
+		1DCAFEF32B33802A49968991 /* SynqWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = SynqWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		1F1B23624B6181F900D8EB89 /* DownloadStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadStore.swift; sourceTree = "<group>"; };
 		2BD416D871C6D1E203C51132 /* SynqTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = SynqTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		30060CDCE6D65CDEFD0550BC /* TaskDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskDetailView.swift; sourceTree = "<group>"; };
+		3090A4E0C1C45B25F6573DCA /* SynqWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SynqWidgets.swift; sourceTree = "<group>"; };
+		36CF8CE41D2149D9118345AC /* DownloadTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadTracker.swift; sourceTree = "<group>"; };
+		38F3A3508C428C5C02ADB156 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		42E4657F5F768EB004413824 /* FakeNAS.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeNAS.swift; sourceTree = "<group>"; };
 		44E339CA888DFC5D200A7AAD /* Synq.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Synq.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4D2B89099ED4E4A29AC780C8 /* DownloadActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadActivityAttributes.swift; sourceTree = "<group>"; };
 		5686C91DEC22F2CD2F26CB91 /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
+		63685B2D3F83D511C987E693 /* DownloadLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadLiveActivity.swift; sourceTree = "<group>"; };
 		63CD57F9679F7503D85F9F0A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		70335176776E4B361093A87D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		71B2E7C4DB79156AEF473D24 /* AddDownloadSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddDownloadSheet.swift; sourceTree = "<group>"; };
 		9005B07F238C3426E81FBC79 /* SynqKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = SynqKit; path = Packages/SynqKit; sourceTree = SOURCE_ROOT; };
 		BA8FB03FE828B6AAB861A18E /* SynqApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SynqApp.swift; sourceTree = "<group>"; };
+		BE684D02EA2E022C0E2E8544 /* TrackedDownloadsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedDownloadsTests.swift; sourceTree = "<group>"; };
 		C3D4D7BBA0E6BAB473FBD395 /* TaskRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskRowView.swift; sourceTree = "<group>"; };
 		CECE1F80F953BFA6C012013E /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
 		D079C063EAF6B580E411AAC5 /* FolderPickerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderPickerSheet.swift; sourceTree = "<group>"; };
@@ -73,6 +111,8 @@
 			isa = PBXGroup;
 			children = (
 				1F1B23624B6181F900D8EB89 /* DownloadStore.swift */,
+				36CF8CE41D2149D9118345AC /* DownloadTracker.swift */,
+				19174DD9F597C4E8F3D09FB6 /* TrackedDownloads.swift */,
 			);
 			path = State;
 			sourceTree = "<group>";
@@ -90,6 +130,7 @@
 			children = (
 				F8C889004BF3BFB52C880330 /* DownloadStoreTests.swift */,
 				42E4657F5F768EB004413824 /* FakeNAS.swift */,
+				BE684D02EA2E022C0E2E8544 /* TrackedDownloadsTests.swift */,
 			);
 			name = Tests;
 			path = Synq/Tests;
@@ -111,14 +152,36 @@
 			path = Views;
 			sourceTree = "<group>";
 		};
+		7223E8B073B1360BD2F2F317 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				4D2B89099ED4E4A29AC780C8 /* DownloadActivityAttributes.swift */,
+			);
+			name = Shared;
+			path = Synq/Shared;
+			sourceTree = "<group>";
+		};
+		80B161BE73AA376B9885D237 /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				38F3A3508C428C5C02ADB156 /* Assets.xcassets */,
+				63685B2D3F83D511C987E693 /* DownloadLiveActivity.swift */,
+				3090A4E0C1C45B25F6573DCA /* SynqWidgets.swift */,
+			);
+			name = Widgets;
+			path = Synq/Widgets;
+			sourceTree = "<group>";
+		};
 		A40C9F5738C5ED749708872A = {
 			isa = PBXGroup;
 			children = (
 				30C0E50CB55E2BDE12540A78 /* Config */,
 				D203F7B4BAA2FF655BA92D2E /* Packages */,
 				B611CBCB0531F4F5047CB5E3 /* Resources */,
+				7223E8B073B1360BD2F2F317 /* Shared */,
 				C3EBCEE353B3C94F181820F8 /* Sources */,
 				406DFAE65FFBBA27E759808E /* Tests */,
+				80B161BE73AA376B9885D237 /* Widgets */,
 				EB6F513BA6C7D250BA8D02A2 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -157,6 +220,7 @@
 			children = (
 				44E339CA888DFC5D200A7AAD /* Synq.app */,
 				2BD416D871C6D1E203C51132 /* SynqTests.xctest */,
+				1DCAFEF32B33802A49968991 /* SynqWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -171,10 +235,12 @@
 				FED5854A366D849D72E20BB6 /* Sources */,
 				859228F0A4F288945CA968DA /* Resources */,
 				1C86048396B28E816ED0FCDB /* Frameworks */,
+				C1A8FD4222B1A817514D51B4 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A5029ABB5370EA9A975AE11B /* PBXTargetDependency */,
 			);
 			name = Synq;
 			packageProductDependencies = (
@@ -183,6 +249,24 @@
 			productName = Synq;
 			productReference = 44E339CA888DFC5D200A7AAD /* Synq.app */;
 			productType = "com.apple.product-type.application";
+		};
+		351D18F0211B5FB7D4530E7F /* SynqWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5CEA7716EB89DC001AADD191 /* Build configuration list for PBXNativeTarget "SynqWidgets" */;
+			buildPhases = (
+				0FFFAE5110E2A0800230A354 /* Sources */,
+				2E0DD12144F1ED4BB8DC5C54 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SynqWidgets;
+			packageProductDependencies = (
+			);
+			productName = SynqWidgets;
+			productReference = 1DCAFEF32B33802A49968991 /* SynqWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		967F83A8C801F14231188A31 /* SynqTests */ = {
 			isa = PBXNativeTarget;
@@ -214,6 +298,9 @@
 					3248BAC60E510D76C2789D94 = {
 						ProvisioningStyle = Automatic;
 					};
+					351D18F0211B5FB7D4530E7F = {
+						ProvisioningStyle = Automatic;
+					};
 					967F83A8C801F14231188A31 = {
 						ProvisioningStyle = Automatic;
 					};
@@ -237,12 +324,21 @@
 			projectRoot = "";
 			targets = (
 				3248BAC60E510D76C2789D94 /* Synq */,
+				351D18F0211B5FB7D4530E7F /* SynqWidgets */,
 				967F83A8C801F14231188A31 /* SynqTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		2E0DD12144F1ED4BB8DC5C54 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4D119E291A43C45A945DDC32 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		859228F0A4F288945CA968DA /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -255,12 +351,23 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		0FFFAE5110E2A0800230A354 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AC3741DED8079276E1F964A6 /* DownloadActivityAttributes.swift in Sources */,
+				38B15A0263C55E83D0A00FAD /* DownloadLiveActivity.swift in Sources */,
+				218164B03C21FE72F220142E /* SynqWidgets.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A1E65C88230620C6DCACC1A6 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				72F822F942770E6FA5545797 /* DownloadStoreTests.swift in Sources */,
 				38E0BABF150DEBDDA4456195 /* FakeNAS.swift in Sources */,
+				AC732B2E0F5C8A01BC99A475 /* TrackedDownloadsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -269,7 +376,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				F60F7E9178F93DDB41017989 /* AddDownloadSheet.swift in Sources */,
+				DD4DAF0CA17E337CF28A0457 /* DownloadActivityAttributes.swift in Sources */,
 				6E1BC62773D8D3AB8F9020F3 /* DownloadStore.swift in Sources */,
+				2BCF82D5270E434C2F114EB4 /* DownloadTracker.swift in Sources */,
 				BF781C22448AD3A1F5DDDB44 /* FolderPickerSheet.swift in Sources */,
 				C54781497F13CC4DD4D6C666 /* RootView.swift in Sources */,
 				5F7EFC12EAB6461FF7EB0D8E /* ServerSetupSheet.swift in Sources */,
@@ -279,6 +388,7 @@
 				DAE0C66ACB2006B2EFF7D9F2 /* TaskDetailView.swift in Sources */,
 				2DB30D5E02F579AF00D6572E /* TaskListView.swift in Sources */,
 				F97EF20DB609726B17454871 /* TaskRowView.swift in Sources */,
+				D0C67E859EEA261940C69996 /* TrackedDownloads.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -289,6 +399,11 @@
 			isa = PBXTargetDependency;
 			target = 3248BAC60E510D76C2789D94 /* Synq */;
 			targetProxy = 0005924EB90704DCB84477CE /* PBXContainerItemProxy */;
+		};
+		A5029ABB5370EA9A975AE11B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 351D18F0211B5FB7D4530E7F /* SynqWidgets */;
+			targetProxy = 0C4E35AD13C131BBB4B8604C /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -460,6 +575,23 @@
 			};
 			name = Debug;
 		};
+		AE5ACA28350EC0B784CB4F89 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = Synq/Widgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).widgets";
+				PRODUCT_NAME = SynqWidgets;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		BD5A41AD64D96896682AAA7A /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -478,9 +610,35 @@
 			};
 			name = Release;
 		};
+		C78DA74E9EFE19CD68311BC1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_FILE = Synq/Widgets/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(inherited).widgets";
+				PRODUCT_NAME = SynqWidgets;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		5CEA7716EB89DC001AADD191 /* Build configuration list for PBXNativeTarget "SynqWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C78DA74E9EFE19CD68311BC1 /* Debug */,
+				AE5ACA28350EC0B784CB4F89 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		E11CEB3B21B35D6874A953DC /* Build configuration list for PBXNativeTarget "Synq" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

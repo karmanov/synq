@@ -23,13 +23,13 @@ xcodebuild test -project Synq.xcodeproj -scheme Synq -destination 'platform=iOS 
 xcodebuild -project Synq.xcodeproj -scheme Synq -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
-The app tests cover `DownloadStore` only. There are no UI tests and no linter, so check view changes in the simulator.
+The app tests cover `DownloadStore` and `TrackedDownloads` only. There are no UI tests and no linter, so check view changes in the simulator.
 
 For device builds, copy `Config/Local.xcconfig.template` to `Config/Local.xcconfig` (gitignored) and set `DEVELOPMENT_TEAM`. `Config/Shared.xcconfig` includes it optionally.
 
 ## Project configuration
 
-- `project.yml` is the source of truth. `Synq.xcodeproj` and `Synq/Resources/Info.plist` are XcodeGen output; hand edits to them are lost on the next generate.
+- `project.yml` is the source of truth. `Synq.xcodeproj`, `Synq/Resources/Info.plist` and `Synq/Widgets/Info.plist` are XcodeGen output; hand edits to them are lost on the next generate.
 - The iOS deployment target is set in three places that must stay in step: `project.yml`, `Config/Shared.xcconfig` and `Packages/SynqKit/Package.swift`.
 - SynqKit also declares macOS 15 so its tests run on the host. Keep iOS-only frameworks (UIKit) out of it.
 
@@ -50,11 +50,16 @@ SwiftUI views -> DownloadStore (@MainActor @Observable) -> SynologyClient (actor
 **Models** tolerate DSM's inconsistent JSON: byte counts and speeds may be numbers or strings (`decodeLossyInt64IfPresent`), and unrecognized `TaskStatus`/`TaskType` values decode to `.unknown`.
 
 **DownloadStore** is the only app-level state object. `SynqApp` creates it and passes it down through view initializers, not the environment.
-- It polls while the scene is active (`scenePhase`), at the profile's interval with a 2-second minimum. Each poll replaces `tasks` wholesale, so views look tasks up by ID instead of holding on to a copy.
+- It polls while the scene is active (`scenePhase`), at the profile's interval with a 2-second minimum. In the background it polls only while `DownloadTracker` has background time. Each poll replaces `tasks` wholesale, so views look tasks up by ID instead of holding on to a copy.
 - Every server change goes through `replaceClient`, which clears all data loaded from the previous server. Only `init` and `refresh` set `client` directly; `refresh` does so to retry when the Keychain could not be read, and keeps the same `connectionID`. Reset new per-server state there. After awaiting a client call, compare `connectionID` before writing state, so a late response from a replaced server is dropped; views holding per-server `@State` reset it in `.onChange(of: store.connectionID)`.
 - `saveProfile` signs in first and writes the Keychain only on success. Each client gets its own in-memory copy of the password (`makeClient`), so a replaced client cannot pick up a newer one.
 - Error handling has two styles: sheet-driven operations (`createTask`, `saveProfile`, `updateSpeedLimits`) throw to the caller, while `refresh` and pause/resume/delete set `errorMessage`, which `TaskListView` displays.
 - Passwords are persisted only through `CredentialStore` (Keychain), keyed by profile ID. UserDefaults holds only non-secret profile metadata.
+
+**Live Activity**: one card follows the downloads the user added or tracked. `DownloadStore.refresh()` passes every successful poll to `DownloadTracker`, which owns the `Activity` and the `BGContinuedProcessingTask` that keeps Synq running in the background.
+- `TrackedDownloads` holds the logic without ActivityKit; put new rules and their tests there. `Synq/Shared` is compiled into both the app and the `SynqWidgets` extension, which draws the card.
+- The card outlives the app process: `DownloadTracker.init` picks it up again from `ContentState.trackedIDs`. It turns stale by itself when updates stop.
+- Background tasks do not run in the simulator, so check that part on a device. iOS shows its own progress card for the task next to ours.
 
 **Layout**: `RootView` switches on horizontal size class between a three-column `NavigationSplitView` and a `NavigationStack`. Both share `TaskListView`; its `showCompactFilterBar` flag enables the controls that the sidebar otherwise provides.
 

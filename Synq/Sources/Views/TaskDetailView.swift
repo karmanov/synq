@@ -37,6 +37,18 @@ struct TaskDetailView: View {
                     .foregroundStyle(.secondary)
                 }
                 .padding(.vertical, 4)
+
+                if task.status.isInProgress {
+                    Button {
+                        Task { await store.trackProgress(of: task.id) }
+                    } label: {
+                        Label("Track Progress", systemImage: "lock.iphone")
+                    }
+                }
+            } footer: {
+                if let trackingProblem = store.trackingProblem {
+                    Text(trackingProblem)
+                }
             }
 
             Section {

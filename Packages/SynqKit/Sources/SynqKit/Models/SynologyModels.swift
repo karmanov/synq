@@ -80,6 +80,9 @@ public enum TaskStatus: String, Codable, CaseIterable, Sendable {
         }
     }
 
+    /// Active, with the download itself still unfinished.
+    public var isInProgress: Bool { isActive && self != .seeding }
+
     public var canPause: Bool {
         switch self {
         case .downloading, .seeding, .waiting, .filehostingWaiting, .hashChecking:

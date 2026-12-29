@@ -20,6 +20,7 @@ targets:
     platform: iOS
     sources:
       - path: Synq/Sources
+      - path: Synq/Shared
       - path: Synq/Resources/Assets.xcassets
       - path: Synq/Resources/PrivacyInfo.xcprivacy
         buildPhase: resources
@@ -30,6 +31,11 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
+        NSSupportsLiveActivities: true
+        UIBackgroundModes:
+          - processing
+        BGTaskSchedulerPermittedIdentifiers:
+          - $(PRODUCT_BUNDLE_IDENTIFIER).track.*
         UILaunchScreen:
           UIColorName: ""
         UISupportedInterfaceOrientations:
@@ -51,9 +57,33 @@ targets:
     dependencies:
       - package: SynqKit
         product: SynqKit
+      - target: SynqWidgets
     scheme:
       testTargets:
         - SynqTests
+
+  SynqWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Synq/Widgets
+        excludes:
+          - Info.plist
+      - path: Synq/Shared
+    info:
+      path: Synq/Widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Synq
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_NAME: SynqWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: $(inherited).widgets
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
 
   SynqTests:
     type: bundle.unit-test

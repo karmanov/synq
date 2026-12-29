@@ -13,6 +13,7 @@ struct AddDownloadSheet: View {
     @State private var selectedFileURL: URL?
     @State private var showFileImporter = false
     @State private var isSubmitting = false
+    @State private var submitTask: Task<Void, Never>?
     @State private var errorMessage: String?
 
     private enum InputMode: String, CaseIterable, Identifiable {
@@ -90,7 +91,7 @@ struct AddDownloadSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
-                        Task { await submit() }
+                        submitTask = Task { await submit() }
                     } label: {
                         if isSubmitting {
                             ProgressView()
@@ -101,6 +102,7 @@ struct AddDownloadSheet: View {
                     .disabled(!canSubmit || isSubmitting)
                 }
             }
+            .onDisappear { submitTask?.cancel() }
             .onChange(of: store.connectionID) {
                 destination = nil
                 showFolderPicker = false

@@ -82,6 +82,14 @@ struct TaskListView: View {
                 }
             }
 
+            if let trackingProblem = store.trackingProblem {
+                Section {
+                    Label(trackingProblem, systemImage: "info.circle")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
             if store.filteredTasks.isEmpty {
                 Section {
                     ContentUnavailableView {
@@ -134,6 +142,13 @@ struct TaskListView: View {
                             }
                         }
                         .contextMenu {
+                            if task.status.isInProgress {
+                                Button {
+                                    Task { await store.trackProgress(of: task.id) }
+                                } label: {
+                                    Label("Track Progress", systemImage: "lock.iphone")
+                                }
+                            }
                             if task.status.canPause {
                                 Button {
                                     Task { await store.pauseTasks([task.id]) }

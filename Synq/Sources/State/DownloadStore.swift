@@ -110,6 +110,8 @@ public final class DownloadStore {
     /// Changes with every client, so async work and views can tell that the server was replaced.
     public private(set) var connectionID = UUID()
     private var pollingTask: Task<Void, Never>?
+    private let tracker = DownloadTracker()
+    private var addedDownload: AddedDownload?
 
     public init(
         credentialStore: CredentialStore = KeychainStore(),
@@ -123,6 +125,16 @@ public final class DownloadStore {
         if let activeProfile {
             self.client = try? storedClient(for: activeProfile)
         }
+        tracker.pollingInterval = { [weak self] in self?.pollingInterval ?? 5 }
+        tracker.poll = { [weak self] in
+            // In the foreground, regular polling already keeps the Live Activity current.
+            guard let self, self.pollingTask == nil else { return }
+            await self.refresh()
+        }
+    }
+
+    private var pollingInterval: TimeInterval {
+        max(2.0, activeProfile?.pollingIntervalSeconds ?? 5.0)
     }
 
     public var activeProfile: ServerProfile? {
@@ -172,8 +184,7 @@ public final class DownloadStore {
         pollingTask = Task { [weak self] in
             while let self, !Task.isCancelled {
                 await self.refresh()
-                let interval = max(2.0, self.activeProfile?.pollingIntervalSeconds ?? 5.0)
-                try? await Task.sleep(for: .seconds(interval))
+                try? await Task.sleep(for: .seconds(self.pollingInterval))
             }
         }
     }
@@ -259,6 +270,8 @@ public final class DownloadStore {
     /// Clears everything loaded from the previous server.
     private func replaceClient(with newClient: SynologyClientProtocol?) {
         client = newClient
+        tracker.stop()
+        addedDownload = nil
         connectionID = UUID()
         tasks = []
         statistics = .zero
@@ -319,6 +332,7 @@ public final class DownloadStore {
                 guard connectionID == self.connectionID else { return }
                 self.stationConfig = config
             }
+            await updateLiveActivity()
         } catch {
             guard connectionID == self.connectionID else { return }
             self.isConnected = false
@@ -328,8 +342,7 @@ public final class DownloadStore {
 
     public func createTask(uri: String, destination: String?) async throws {
         guard let client else { throw SynologyError.notAuthenticated }
-        try await client.createTask(uri: uri, destination: destination)
-        await refresh()
+        try await add { try await client.createTask(uri: uri, destination: destination) }
     }
 
     public func createTask(fileURL: URL, destination: String?) async throws {
@@ -339,8 +352,54 @@ public final class DownloadStore {
             if didAccess { fileURL.stopAccessingSecurityScopedResource() }
         }
         let data = try Data(contentsOf: fileURL)
-        try await client.createTask(fileData: data, filename: fileURL.lastPathComponent, destination: destination)
+        try await add {
+            try await client.createTask(fileData: data, filename: fileURL.lastPathComponent, destination: destination)
+        }
+    }
+
+    private func add(_ create: () async throws -> Void) async throws {
+        let connectionID = connectionID
+        // A new download is found by comparing lists, so start from a current one.
+        await refreshAfterCurrent()
+        try Task.checkCancellation()
+        guard connectionID == self.connectionID else { throw CancellationError() }
+        // If that refresh failed, tasks from other sources could look new too.
+        let knownIDs = isConnected ? Set(tasks.map(\.id)) : nil
+        try await create()
+        guard connectionID == self.connectionID else { return }
+        addedDownload = knownIDs.map { AddedDownload(knownIDs: $0) }
+        await refreshAfterCurrent()
+    }
+
+    /// A refresh that is already running may have asked the server too early to include the latest change.
+    private func refreshAfterCurrent() async {
+        while isRefreshing, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
         await refresh()
+    }
+
+    // MARK: - Live Activity
+
+    /// Why tracking a download did not work fully, if it did not.
+    public var trackingProblem: String? { tracker.problem }
+
+    public func trackProgress(of id: DownloadTask.ID) async {
+        await tracker.track([id], in: tasks)
+    }
+
+    private func updateLiveActivity() async {
+        if let addedDownload {
+            let newIDs = addedDownload.newIDs(in: tasks)
+            if !newIDs.isEmpty || addedDownload.isExpired {
+                self.addedDownload = nil
+            }
+            if !newIDs.isEmpty, DownloadTracker.isAvailable {
+                await tracker.track(newIDs, in: tasks)
+                return
+            }
+        }
+        await tracker.update(with: tasks)
     }
 
     public func folders(in folder: RemoteFolder?) async throws -> [RemoteFolder] {
